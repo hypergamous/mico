@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micoperi - Bez KYC-a eSim</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --paper: #eef1f4;
+    --ink: #14202b;
+    --muted: #5b6875;
+    --line: #c9d1da;
+    --signal: #f2c230;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header, main, footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+  }
+  .logo { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.01em; }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 0.95rem;
+  }
+  nav a:hover, nav a:focus-visible { text-decoration: underline; }
+
+  .hero {
+    padding: 64px 0 48px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .hero h1 span {
+    background: var(--signal);
+    padding: 0 0.1em;
+  }
+  .hero p {
+    margin-top: 20px;
+    color: var(--muted);
+    max-width: 44ch;
+    font-size: 1.05rem;
+  }
+
+  .plans-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 40px 0 16px;
+  }
+  .plans {
+    list-style: none;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .plan {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 24px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .plan-data {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .plan-data small {
+    font-size: 0.5em;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .plan-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .plan-price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .plan button, .btn-primary {
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .plan button {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .plan button:hover, .btn-primary:hover { background: #2b3a48; }
+  .plan button:focus-visible, .btn-primary:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+  .plan-main { display: contents; }
+
+  .notes {
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 60ch;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Modal styles */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 32, 43, 0.65);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal {
+    background: var(--card);
+    color: var(--ink);
+    width: 100%;
+    max-width: 440px;
+    border: 2px solid var(--ink);
+    padding: 24px;
+    position: relative;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  .modal-header h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--muted);
+    padding: 4px;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .order-summary {
+    background: var(--paper);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .order-summary span:last-child {
+    background: var(--signal);
+    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    font: inherit;
+    font-size: 0.95rem;
+    border-radius: 2px;
+  }
+  .form-group input:focus {
+    outline: 2px solid var(--signal);
+    border-color: var(--ink);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .btn-primary {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+  }
+  .fake-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+  }
+  .success-view {
+    display: none;
+    text-align: center;
+    padding: 12px 0;
+  }
+  .success-view h4 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+  .success-view p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .plan {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .plan button { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; }
+    nav a { margin-left: 14px; font-size: 0.9rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Micoperi</div>
+  <nav>
+    <a href="#plans">Paketi</a>
+    <a href="#how">Kako funkcionira</a>
+    <a href="#help">Pomoć</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Prepaid SIM.<br><span>Podaci koji traju</span> cijeli mjesec.</h1>
+    <p>Odaberite paket podataka, SIM karticu dobijte poštom i aktivirajte je za nekoliko minuta. Bez ugovora, bez iznenađenja.</p>
+  </section>
+
+  <section id="plans">
+    <h2 class="plans-title">Paketi</h2>
+    <ul class="plans">
+      <li class="plan">
+        <div class="plan-main">
+          <div class="plan-data">5GB<small>/ 25€</small></div>
+        </div>
+        <div class="plan-price">25€</div>
+        <button type="button" data-plan="5GB" data-price="25€">Odaberi paket</button>
+      </li>
+      <li class="plan">
+        <div class="plan-main">
+          <div class="plan-data">10GB<small>/ 50€</small></div>
+        </div>
+        <div class="plan-price">50€</div>
+        <button type="button" data-plan="10GB" data-price="50€">Odaberi paket</button>
+      </li>
+      <li class="plan">
+        <div class="plan-main">
+          <div class="plan-data">20GB<small>/ 75€</small></div>
+        </div>
+        <div class="plan-price">75€</div>
+        <button type="button" data-plan="20GB" data-price="75€">Odaberi paket</button>
+      </li>
+      <li class="plan">
+        <div class="plan-main">
+          <div class="plan-data">50GB<small>/ 120€</small></div>
+        </div>
+        <div class="plan-price">120€</div>
+        <button type="button" data-plan="50GB" data-price="120€">Odaberi paket</button>
+      </li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <span>&copy; 2026 Micoperi.</span>
+  <span>micoperi@support.hk</span>
+</footer>
+
+<!-- Fake Purchase Modal -->
+<div class="modal-backdrop" id="purchaseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Dovrši narudžbu</h3>
+      <button type="button" class="modal-close" id="closeModal" aria-label="Zatvori">&times;</button>
+    </div>
+
+    <div id="checkoutFormView">
+      <div class="order-summary">
+        <span id="selectedPlanName">10GB eSIM</span>
+        <span id="selectedPlanPrice">50€</span>
+      </div>
+
+      <form id="fakeCheckoutForm">
+        <div class="form-group">
+          <label for="email">E-mail adresa za dostavu eSIM-a</label>
+          <input type="email" id="email" placeholder="ime@primjer.hr" required>
+        </div>
+        <div class="form-group">
+          <label for="card">Broj kartice</label>
+          <input type="text" id="card" placeholder="0000 0000 0000 0000" maxlength="19" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expiry">Datum isteka</label>
+            <input type="text" id="expiry" placeholder="MM/GG" maxlength="5" required>
+          </div>
+          <div class="form-group">
+            <label for="cvc">CVC</label>
+            <input type="text" id="cvc" placeholder="123" maxlength="4" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="payButton">Plati 50€</button>
+      </form>
+    </div>
+
+    <div class="success-view" id="successView">
+      <h4>Narudžba zaprimljena!</h4>
+      <p id="successText">Vaš paket je uspješno aktiviran i poslan na e-mail.</p>
+      <button type="button" class="btn-primary" id="doneButton">U redu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('purchaseModal');
+  const closeModalBtn = document.getElementById('closeModal');
+  const doneButton = document.getElementById('doneButton');
+  const planButtons = document.querySelectorAll('.plan button');
+
+  const planNameEl = document.getElementById('selectedPlanName');
+  const planPriceEl = document.getElementById('selectedPlanPrice');
+  const payButton = document.getElementById('payButton');
+
+  const formView = document.getElementById('checkoutFormView');
+  const successView = document.getElementById('successView');
+  const fakeForm = document.getElementById('fakeCheckoutForm');
+  const successText = document.getElementById('successText');
+
+  let currentPlan = '';
+  let currentPrice = '';
+
+  function openModal(plan, price) {
+    currentPlan = plan;
+    currentPrice = price;
+    planNameEl.textContent = plan + ' eSIM';
+    planPriceEl.textContent = price;
+    payButton.textContent = 'Plati ' + price;
+    formView.style.display = 'block';
+    successView.style.display = 'none';
+    fakeForm.reset();
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+  }
+
+  planButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      openModal(btn.dataset.plan, btn.dataset.price);
+    });
+  });
+
+  closeModalBtn.addEventListener('click', closeModal);
+  doneButton.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+
+  fakeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    successText.textContent = `Vaš paket ${currentPlan} (${currentPrice}) je poslan na ${email}.`;
+    formView.style.display = 'none';
+    successView.style.display = 'block';
+  });
+</script>
+
+</body>
+</html>
